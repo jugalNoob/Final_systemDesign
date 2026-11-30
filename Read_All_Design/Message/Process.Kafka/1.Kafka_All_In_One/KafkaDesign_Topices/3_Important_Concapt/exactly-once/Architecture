@@ -1,0 +1,37 @@
+              CLIENT
+                 |
+          POST /signup
+                 |
+                 v
+        Redis Idempotency
+      (Prevent duplicate request)
+                 |
+                 v
+      MongoDB Transaction
+      + Business Data
+      + Outbox Collection
+       (Atomic Commit)
+                 |
+                 v
+      Outbox Worker Polling
+                 |
+                 v
+    Kafka Producer
+  acks = -1 (all replicas)
+  idempotent = true
+                 |
+                 v
+      Kafka Topic (Replicated)
+                 |
+                 v
+      Kafka Consumer
+                 |
+                 v
+      Inbox Pattern
+(Check if Event Already Processed)
+                 |
+                 v
+     Business Logic Update
+                 |
+                 v
+     SSE Push to Client

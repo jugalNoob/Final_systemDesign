@@ -1,0 +1,28 @@
+          ┌──────────────┐
+          │   Producer   │
+          └──────┬───────┘
+                 │
+                 ▼
+        ┌───────────────────┐
+        │   Kafka Topic     │
+        │  user-events      │
+        │  (3 partitions)   │
+        └─────┬─────┬───────┘
+              │     │
+   ┌──────────┘     └──────────┐
+   ▼                           ▼
+
+┌──────────────┐        ┌──────────────┐
+│notification  │        │ status-group │
+│   group      │        │              │
+└──────┬───────┘        └──────┬───────┘
+       ▼                       ▼
+
+ Notification Service    Status Service
+
+
+           ┌──────────────┐
+           │ email-group  │
+           └──────┬───────┘
+                  ▼
+            Email Service

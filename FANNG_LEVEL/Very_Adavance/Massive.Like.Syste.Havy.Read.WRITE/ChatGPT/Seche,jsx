@@ -1,0 +1,72 @@
+3. Data Models
+Write Path (Like Event):
+JSON{
+  "user_id": "u123",
+  "post_id": "p456",
+  "timestamp": 1747200000,
+  "action": "like" | "unlike"
+}
+
+
+
+
+
+2. Database Choice
+Best Overall Stack (Hybrid):
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ComponentRecommended TechReasonLike CounterRedis (or Dragonfly/TiKV)Sub-ms increment, atomicLike EventsKafka (or Pulsar)Decoupling + replayUser Liked?Cassandra / DynamoDB / ScyllaDBWide-column, high write throughputLike List (who liked)Cassandra + Materialized View or MongoDB (sharded)Flexible queriesFallback / AnalyticsClickHouse or PostgreSQL (Timescale)Heavy analytics
+MongoDB?
+Yes, possible with good sharding, but not the absolute best for 100k+/sec pure writes. Use it if your team already knows it well. Better alternatives: Cassandra/ScyllaDB for pure scale.
+3. Data Models
+Write Path (Like Event):
+JSON{
+  "user_id": "u123",
+  "post_id": "p456",
+  "timestamp": 1747200000,
+  "action": "like" | "unlike"
+}
+Storage:
+
+Counter Table (Redis): post:likes:p456 → 124872
+Like Relation Table (Cassandra):
+Partition Key: post_id
+Clustering Key: timestamp DESC, user_id
+→ Allows efficient range scan for "recent likers".
+
+User Likes Table (for user's activity):
+Partition Key: user_id
+Clustering: timestamp DESC

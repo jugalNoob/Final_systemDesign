@@ -1,0 +1,1 @@
+Built a scalable social-media backend using Node.js, Kafka, Redis, MongoDB, and CQRS architecture with feed caching, async event processing, batching, and distributed counter design inspired by Instagram-like systems.

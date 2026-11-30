@@ -1,0 +1,101 @@
+
+
+Perfect—this is exactly the step that takes you from basic search → interview-level / real-world search systems.
+
+You already understand inverted index. Now we add ranking, which answers:
+
+“Which result is most relevant?”
+
+🧠 1. Why ranking is needed
+
+If user searches:
+
+"apple banana"
+
+Docs:
+
+Doc1: apple banana
+Doc2: apple apple apple
+Doc3: banana mango
+
+All match—but which is best?
+
+👉 That’s where ranking comes in.
+
+📊 2. TF-IDF (Foundation concept)
+👉 TF-IDF
+Formula:
+TF (Term Frequency) → how often word appears in doc
+IDF (Inverse Document Frequency) → how rare word is globally
+
+👉 Score = TF × IDF
+
+🔥 Intuition
+
+
+| Word      | Meaning                 |
+| --------- | ----------------------- |
+| "apple"   | common → less important |
+| "quantum" | rare → more important   |
+
+
+
+
+⚙️ 3. TF-IDF CODE (Node.js)
+📦 Implementation
+class SearchEngine {
+  constructor() {
+    this.docs = {};        // docId -> text
+    this.index = {};       // word -> { docId: freq }
+    this.docCount = 0;
+  }
+
+  addDocument(docId, text) {
+    this.docs[docId] = text;
+    this.docCount++;
+
+    const words = text.toLowerCase().split(" ");
+
+    for (let word of words) {
+      if (!this.index[word]) {
+        this.index[word] = {};
+      }
+
+      this.index[word][docId] = (this.index[word][docId] || 0) + 1;
+    }
+  }
+
+  idf(word) {
+    const docsWithWord = Object.keys(this.index[word] || {}).length;
+    return Math.log((this.docCount + 1) / (docsWithWord + 1));
+  }
+
+  search(query) {
+    const words = query.toLowerCase().split(" ");
+    const scores = {};
+
+    for (let word of words) {
+      if (!this.index[word]) continue;
+
+      const idf = this.idf(word);
+
+      for (let docId in this.index[word]) {
+        const tf = this.index[word][docId];
+        scores[docId] = (scores[docId] || 0) + tf * idf;
+      }
+    }
+
+    return Object.entries(scores)
+      .sort((a, b) => b[1] - a[1])
+      .map(([docId]) => docId);
+  }
+}
+🔥 Usage
+const engine = new SearchEngine();
+
+engine.addDocument(1, "apple banana");
+engine.addDocument(2, "apple apple apple");
+engine.addDocument(3, "banana mango");
+
+console.log(engine.search("apple banana"));
+// Ranked result

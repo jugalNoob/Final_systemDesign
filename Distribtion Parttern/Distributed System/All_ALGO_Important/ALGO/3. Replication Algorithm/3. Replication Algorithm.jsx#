@@ -1,0 +1,23 @@
+3. Replication Algorithm
+Why needed
+
+To avoid data loss.
+
+Step-by-step
+Client writes to leader
+Leader writes to log
+Leader replicates to followers
+Followers ACK
+Once quorum reached → success
+Types
+Sync replication (safe, slow)
+Async replication (fast, eventual consistency)
+Where used
+MongoDB replica set
+Kafka replication factor
+MySQL replication
+In your project
+
+👉 Kafka replicationFactor: 3
+👉 MongoDB replica set
+👉 Redis replication

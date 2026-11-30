@@ -1,0 +1,64 @@
+1️⃣ What is duplicate processing?
+
+Duplicate processing happens when a job or task is processed more than once by mistake.
+
+Example:
+
+You push a job to send a welcome email.
+
+If the system accidentally picks the same job twice, the user might get two welcome emails.
+
+This is inefficient and can cause bugs, spam, or extra load.
+
+
+
+2️⃣ Why duplicate processing happens
+
+Multiple workers reading from the same queue without proper coordination
+
+Network issues – worker thinks a job failed and retries
+ it, but the original was actually completed.
+
+No job ID tracking – queue can’t tell if a job is already being processed.
+
+✅ So with BullMQ, duplicate processing is automatically avoided if used correctly.
+
+
+
+4️⃣ Example in email system
+
+You have 3 workers processing the emailQueue.
+
+50 jobs in the queue.
+
+Redis ensures that Worker1 gets Job1, Worker2 gets Job2, etc.
+
+No two workers will process Job1 at the same time, avoiding duplicate emails.
+
+
+
+
+5️⃣ Simple analogy
+
+Queue = mailroom
+
+Workers = mail carriers
+
+Job = letter to deliver
+
+Without proper locking:
+
+Two carriers might pick the same letter → delivered twice.
+
+With Redis + BullMQ locking:
+
+Only one carrier can pick a letter at a time → no duplicates.
+
+
+Question
+If asked about duplicates, you can say:
+
+“Duplicate processing happens when the same job is processed more than
+once. BullMQ prevents this using Redis locks and unique job IDs, 
+ensuring each job is only processed by one worker at a time, even with
+multiple workers running.”

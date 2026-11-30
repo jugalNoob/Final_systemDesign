@@ -1,0 +1,301 @@
+6️⃣ Full Realtime Mega Architecture
+                     INTERNET
+                         |
+                         v
+
+                +----------------+
+                | DNS / CDN      |
+                +----------------+
+                         |
+                         v
+
+                +----------------+
+                | Load Balancer  |
+                +----------------+
+                         |
+          --------------------------------
+          |              |              |
+          v              v              v
+
+   +-------------+ +-------------+ +-------------+
+   | API Server  | | WS Gateway  | | Media Server|
+   +-------------+ +-------------+ +-------------+
+          |              |               |
+          |              v               |
+          |      +---------------+       |
+          |      | Redis Cluster |       |
+          |      +---------------+       |
+          |              |               |
+          |              v               |
+          |      +---------------+       |
+          |      | Kafka Cluster |       |
+          |      +---------------+       |
+          |              |               |
+          --------------------------------
+                         |
+                         v
+
+                +----------------+
+                | Worker Service |
+                +----------------+
+                         |
+             -----------------------
+             |          |          |
+             v          v          v
+
+       +---------+ +---------+ +---------+
+       |MongoDB | |Postgres | |Elastic  |
+       +---------+ +---------+ +---------+
+
+
+7️⃣ Connection Lifecycle
+Client Opens App
+       |
+       v
+
+TCP Handshake
+       |
+       v
+
+Authentication
+       |
+       v
+
+WebSocket Upgrade
+       |
+       v
+
+Heartbeat Ping/Pong
+       |
+       v
+
+Realtime Events
+       |
+       v
+
+Disconnect/Reconnect
+
+
+8️⃣ WebSocket Upgrade Flow
+
+
+
+HTTP Request
+     |
+     v
+
+GET /socket
+
+Upgrade: websocket
+Connection: Upgrade
+
+     |
+     v
+
+Server Accepts
+
+101 Switching Protocols
+9️⃣ Heartbeat Architecture
+Client ---- ping ----> Server
+Client <--- pong ---- Server
+
+If no pong:
+
+Connection dead
+Remove socket
+🔟 Kafka Event Streaming Architecture
+WS Server
+    |
+    v
+
++----------------+
+| Kafka Producer |
++----------------+
+    |
+    v
+
+=========================
+|     Kafka Topic       |
+=========================
+     |        |       |
+     v        v       v
+
+Consumer1 Consumer2 Consumer3
+     |
+     v
+
+Database / Notification / Analytics
+1️⃣1️⃣ Redis Pub/Sub Architecture
+Server-1 publishes event
+          |
+          v
+
++----------------+
+| Redis Channel  |
++----------------+
+     |      |
+     v      v
+
+Server-2  Server-3
+1️⃣2️⃣ Presence System Design
+User Online
+     |
+     v
+
+WS Server
+     |
+     v
+
+Redis SET:
+userId -> online
+TTL = 30 sec
+
+Heartbeat refreshes TTL continuously.
+
+1️⃣3️⃣ Notification System Design
+Event Created
+      |
+      v
+
+Kafka Queue
+      |
+      v
+
+Notification Workers
+      |
+      v
+
+Push Service
+      |
+      v
+
+Mobile Devices
+1️⃣4️⃣ Reconnect Architecture
+Internet Lost
+      |
+      v
+
+Socket Disconnect
+      |
+      v
+
+Retry with Backoff
+
+1 sec
+2 sec
+4 sec
+8 sec
+
+Avoid retry storm.
+
+1️⃣5️⃣ Sticky Session Architecture
+              Load Balancer
+                    |
+         -----------------------
+         |          |          |
+
+       UserA      UserB      UserC
+         |          |          |
+         v          v          v
+
+       WS-1       WS-2       WS-3
+
+Same user always routed to same WS server.
+
+1️⃣6️⃣ Bottleneck Visualization
+Database Bottleneck
+1M Requests
+     |
+     v
+
+Single Database
+     |
+     X
+
+CRASH
+Solution
+Requests
+   |
+   v
+
+Kafka Queue
+   |
+   v
+
+Consumers
+   |
+   v
+
+Database
+1️⃣7️⃣ Event Loop Bottleneck
+Heavy CPU Task
+       |
+       v
+
+Node.js Event Loop Blocked
+       |
+       v
+
+All sockets lag
+Solution
+CPU Task
+   |
+   v
+
+Worker Thread / Separate Service
+1️⃣8️⃣ Redis Cluster Architecture
+             +-------------+
+             | Redis Proxy |
+             +-------------+
+               /    |    \
+
+              v     v     v
+
+        +-------+ +-------+ +-------+
+        |Shard1 | |Shard2 | |Shard3 |
+        +-------+ +-------+ +-------+
+1️⃣9️⃣ Global CDN Architecture
+           User India
+                |
+                v
+
+        India Edge Server
+
+           User USA
+                |
+                v
+
+         USA Edge Server
+
+Reduces latency globally.
+
+2️⃣0️⃣ FINAL GOLDEN REALTIME FLOW
+User
+ |
+ v
+
+Load Balancer
+ |
+ v
+
+WebSocket Gateway
+ |
+ v
+
+Redis Pub/Sub
+ |
+ v
+
+Kafka
+ |
+ v
+
+Workers
+ |
+ v
+
+Database
+ |
+ v
+
+Analytics / Notification / Cache

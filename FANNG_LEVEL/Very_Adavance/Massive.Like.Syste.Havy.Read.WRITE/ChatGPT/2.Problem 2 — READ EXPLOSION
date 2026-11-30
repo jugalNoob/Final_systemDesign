@@ -1,0 +1,15 @@
+Problem 2 — READ EXPLOSION
+
+Millions of users opening feed.
+
+Need to show:
+
+❤️ 15,234,991 likes
+
+very fast.
+
+Challenges:
+
+heavy reads
+stale cache
+huge fan-out traffic
